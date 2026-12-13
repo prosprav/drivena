@@ -221,7 +221,7 @@ function memo() {
       <ol class="help">${t.help.map(x => `<li>${x}</li>`).join('')}</ol>
       <p class="fill">${t.myBank}<span></span></p>
       <p class="fill">${t.myPerson}<span></span></p>
-      <div class="qr"><img src="qr.svg" alt="QR" width="110" height="110"><p>${t.qr}<br><b>prosprav.github.io/drivena</b></p></div>
+      <div class="qr"><img src="qr.svg" alt="QR" width="110" height="110"><p>${t.qr}<br><b>prosprav.github.io/stop-alayaq</b></p></div>
     </article>
     <div class="row noprint">
       <button class="btn" id="print">${t.print}</button>
