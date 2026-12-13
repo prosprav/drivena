@@ -15,6 +15,16 @@ const UI = {
     kind: { call: 'Входящий звонок', sms: 'СМС', chat: 'Мессенджер' },
     listen: '🔊 Прослушать ещё раз', ok: '✅ Вы защитились!', bad: '⚠️ Вас обманули',
     review: 'Разбор разговора', flags: 'Признаки обмана', goodFlags: 'Почему это не обман',
+    badges: 'Значки', of: 'из', newBadge: '🏅 Новый значок', locked: 'ещё не получен',
+    memoBtn: '📄 Памятка для печати', print: '🖨️ Распечатать', memoTitle: 'Памятка у телефона',
+    signsTitle: 'Признаки мошенника',
+    signs: ['Просит код из СМС, CVV-код или пароль.', 'Просит перевести деньги на «безопасный» или «защищённый» счёт.',
+      'Торопит и пугает: кредитом, штрафом, уголовным делом.', 'Просит никому не говорить, даже родным.',
+      'Присылает ссылку и просит ввести данные карты или пароль.', 'Обещает приз, выигрыш или гарантированный доход.',
+      '«Родственник» или «друг» пишет с чужого номера и просит денег.', 'Предлагает работу: оформить карту на себя и передать её.'],
+    helpTitle: 'Если вы уже сообщили данные или перевели деньги',
+    help: ['Сразу позвоните в банк по номеру на обратной стороне карты и заблокируйте карту.', 'Сообщите в полицию: <b>102</b>.', 'Расскажите родным — стыдиться нечего, обмануть могут любого.'],
+    myBank: 'Мой банк (номер с обратной стороны карты):', myPerson: 'Кому позвонить посоветоваться:',
     again: 'Пройти ещё раз', back: 'К списку ситуаций', loadErr: 'Не удалось загрузить сценарии. Проверьте интернет и обновите страницу.'
   },
   kk: {
@@ -31,6 +41,16 @@ const UI = {
     kind: { call: 'Кіріс қоңырау', sms: 'СМС', chat: 'Мессенджер' },
     listen: '🔊 Қайта тыңдау', ok: '✅ Сіз қорғандыңыз!', bad: '⚠️ Сізді алдап кетті',
     review: 'Әңгімені талдау', flags: 'Алдау белгілері', goodFlags: 'Неліктен бұл алдау емес',
+    badges: 'Белгілер', of: '/', newBadge: '🏅 Жаңа белгі', locked: 'әлі алынған жоқ',
+    memoBtn: '📄 Басып шығаруға арналған жадынама', print: '🖨️ Басып шығару', memoTitle: 'Телефон жанындағы жадынама',
+    signsTitle: 'Алаяқтың белгілері',
+    signs: ['СМС-тегі кодты, CVV-кодты немесе құпиясөзді сұрайды.', 'Ақшаны «қауіпсіз» немесе «қорғалған» шотқа аударуды сұрайды.',
+      'Асықтырып, қорқытады: несиемен, айыппұлмен, қылмыстық іспен.', 'Ешкімге, тіпті туыстарыңызға да айтпауды сұрайды.',
+      'Сілтеме жіберіп, карта деректерін немесе құпиясөзді енгізуді сұрайды.', 'Сыйлық, ұтыс немесе кепілдендірілген табыс уәде етеді.',
+      '«Туысқан» немесе «дос» бөтен нөмірден жазып, ақша сұрайды.', 'Жұмыс ұсынады: өз атыңа карта ашып, оны беруді.'],
+    helpTitle: 'Егер деректерді айтып қойсаңыз немесе ақша аударсаңыз',
+    help: ['Бірден картаның артындағы нөмір бойынша банкке қоңырау шалып, картаны бұғаттаңыз.', 'Полицияға хабарлаңыз: <b>102</b>.', 'Туыстарыңызға айтыңыз — ұялатын ештеңе жоқ, кез келген адамды алдауы мүмкін.'],
+    myBank: 'Менің банкім (картаның артындағы нөмір):', myPerson: 'Кеңесу үшін кімге қоңырау шалу керек:',
     again: 'Қайта өту', back: 'Жағдайлар тізіміне', loadErr: 'Сценарийлер жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.'
   }
 };
@@ -94,9 +114,14 @@ function home() {
     <ol class="rules">${t.rules.map(r => `<li>${r}</li>`).join('')}</ol>
     <h2>${t.level}: ${pct}%</h2>
     <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
+    <h2>${t.badges}: ${done} ${t.of} ${scenarios.length}</h2>
+    <div class="badges">${scenarios.map(s => {
+      const got = progress[s.id] === 'win';
+      return `<div class="badge ${got ? 'got' : ''}" title="${esc(tr(s.badge.name))}"><span>${s.badge.icon}</span><small>${esc(tr(s.badge.name))}</small>${got ? '' : `<span class="sr">${t.locked}</span>`}</div>`;
+    }).join('')}</div>
     <h2>${t.situations}</h2>
     <div class="list"></div>
-    <div class="row"><button class="btn ghost" id="reset">${t.reset}</button></div>
+    <div class="row"><button class="btn" id="memo">${t.memoBtn}</button><button class="btn ghost" id="reset">${t.reset}</button></div>
     <p class="muted" style="margin-top:16px">${t.install}</p>`;
   app.prepend(topbar());
   const list = app.querySelector('.list');
@@ -106,6 +131,7 @@ function home() {
     b.onclick = () => play(s);
     list.append(b);
   }
+  app.querySelector('#memo').onclick = memo;
   app.querySelector('#reset').onclick = () => { if (confirm(t.resetQ)) { progress = {}; localStorage.removeItem(KEY); home(); } };
   speak([t.rulesTitle, ...t.rules.map(r => r.replace(/<[^>]+>/g, ''))]);
   scrollTo(0, 0);
@@ -155,14 +181,16 @@ function play(s, path = []) {
   for (const i of path) { const c = st.choices[i]; if (!c.go) return choose(c); bubble(c.text, 'me'); st = step(c.go); }
 }
 
-function review(s, end, seen) {
+// fresh = the badge was earned by this very attempt (kept when re-rendering after a language switch)
+function review(s, end, seen, fresh = end === 'win' && progress[s.id] !== 'win') {
   const t = T();
   const ok = end === 'win';
-  screen = () => review(s, end, seen);
+  screen = () => review(s, end, seen, fresh);
   if (progress[s.id] !== 'win') progress[s.id] = end;
   localStorage.setItem(KEY, JSON.stringify(progress));
   app.innerHTML = `
     <div class="result ${ok ? 'ok' : 'bad'}"><b>${ok ? t.ok : t.bad}</b><p>${esc(tr(s.ends[end]))}</p></div>
+    ${ok ? `<div class="earned">${s.badge.icon} <span>${fresh ? t.newBadge + ': ' : ''}<b>${esc(tr(s.badge.name))}</b></span></div>` : ''}
     <h2>${t.review}</h2>
     <div class="review">${seen.filter(m => m.who !== 'me').map(m => `<div class="msg">${highlight(fmt(m.x), s.flags)}</div>`).join('')}</div>
     <h2>${s.flags.every(f => f.good) ? t.goodFlags : t.flags}</h2>
@@ -174,6 +202,32 @@ function review(s, end, seen) {
   app.querySelector('#again').onclick = () => play(s);
   app.querySelector('#home').onclick = home;
   speak([ok ? t.ok : t.bad, tr(s.ends[end]), t.flags, ...s.flags.map(f => `${tr(f.phrase)}. ${tr(f.why)}`)]);
+  scrollTo(0, 0);
+}
+
+function memo() {
+  screen = memo;
+  const t = T();
+  app.innerHTML = `
+    <article class="memo">
+      <h1>Стоп, алаяқ! <small>${t.memoTitle}</small></h1>
+      <h2>${t.rulesTitle}</h2>
+      <ol class="rules">${t.rules.map(r => `<li>${r}</li>`).join('')}</ol>
+      <h2>${t.signsTitle}</h2>
+      <ul class="signs">${t.signs.map(x => `<li>${x}</li>`).join('')}</ul>
+      <h2>${t.helpTitle}</h2>
+      <ol class="help">${t.help.map(x => `<li>${x}</li>`).join('')}</ol>
+      <p class="fill">${t.myBank}<span></span></p>
+      <p class="fill">${t.myPerson}<span></span></p>
+    </article>
+    <div class="row noprint">
+      <button class="btn" id="print">${t.print}</button>
+      <button class="btn ghost" id="home">${t.back}</button>
+    </div>`;
+  app.prepend(topbar());
+  app.querySelector('#print').onclick = () => print();
+  app.querySelector('#home').onclick = home;
+  speak([t.memoTitle, t.rulesTitle, ...t.rules, t.signsTitle, ...t.signs, t.helpTitle, ...t.help].map(x => x.replace(/<[^>]+>/g, '')));
   scrollTo(0, 0);
 }
 

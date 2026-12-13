@@ -7,7 +7,8 @@ for (const s of list) {
   assert(s.steps[s.start], `${s.id}: no start step`);
   assert(s.ends.win, `${s.id}: no "win" ending`);
   for (const l of LANGS) {
-    const all = [s.title, s.from, ...Object.values(s.ends), ...s.flags.flatMap(f => [f.phrase, f.why]),
+    assert(s.badge && s.badge.icon, `${s.id}: no badge`);
+    const all = [s.title, s.from, s.badge.name, ...Object.values(s.ends), ...s.flags.flatMap(f => [f.phrase, f.why]),
       ...Object.values(s.steps).flatMap(st => [...st.say, ...st.choices.map(c => c.text)])];
     for (const x of all) assert(tr(x, l), `${s.id}: missing "${l}" text for ${JSON.stringify(x)}`);
     const said = Object.values(s.steps).flatMap(st => st.say.map(x => tr(x, l))).join('\n');
