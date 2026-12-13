@@ -1,6 +1,6 @@
 // Bump VERSION after changing any file so phones pick up the update.
-const VERSION = 'v3';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scenarios.json', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'v4';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scenarios.json', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'qr.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
