@@ -1,5 +1,5 @@
 // Bump VERSION after changing any file so phones pick up the update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'scenarios.json', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
